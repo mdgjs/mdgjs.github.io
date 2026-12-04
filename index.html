@@ -167,6 +167,57 @@
             font-weight: 700;
         }
 
+        /* 投资金条专属大卡片 */
+        .gold-bar-card {
+            background: linear-gradient(135deg, rgba(255,215,0,0.18) 0%, rgba(255,215,0,0.05) 100%);
+            border: 2px solid #ffd700;
+            border-radius: 18px;
+            padding: 35px 25px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(255,215,0,0.25);
+            position: relative;
+            overflow: hidden;
+        }
+        .gold-bar-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 40%, rgba(255,215,0,0.08) 50%, transparent 60%);
+            animation: goldBarShine 4s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes goldBarShine {
+            0% { transform: translateX(-30%) translateY(-30%); }
+            100% { transform: translateX(30%) translateY(30%); }
+        }
+        .gold-bar-title {
+            font-size: 22px;
+            color: #ffd700;
+            font-weight: 700;
+            letter-spacing: 4px;
+            margin-bottom: 18px;
+            position: relative;
+            z-index: 1;
+        }
+        .gold-bar-price {
+            font-size: 54px;
+            color: #ff6b6b;
+            font-weight: 700;
+            line-height: 1;
+            position: relative;
+            z-index: 1;
+        }
+        .gold-bar-unit {
+            font-size: 16px;
+            color: #888;
+            margin-left: 10px;
+            font-weight: 400;
+        }
+
         .data-source-tip {
             font-size: 11px;
             color: #555;
@@ -227,6 +278,10 @@
         
         <!-- 销售价格内容 -->
         <div id="saleTab" class="tab-content">
+            <!-- 投资金条：独立大卡片 -->
+            <div id="goldBarSection">
+                <!-- 动态生成 -->
+            </div>
             <div class="section">
                 <div class="section-title">销售价格（元/克）</div>
                 <div id="salePrices">
@@ -253,6 +308,7 @@
                 platinum: 120      // 铂金 减120元
             },
             sale: {
+                goldBar: 20,       // 投资金条：大盘价+20
                 baosheng: 90,
                 laofengxiang: 130,
                 laomiao: 120,
@@ -321,6 +377,20 @@
                 return num - remainder + 8;
             } else {
                 return num + 10 - remainder + 8;
+            }
+        }
+
+        // 向上取整至最近的2、5或8结尾（用于投资金条）
+        function ceilTo2or5or8(num) {
+            const remainder = num % 10;
+            if (remainder <= 2) {
+                return num - remainder + 2;
+            } else if (remainder <= 5) {
+                return num - remainder + 5;
+            } else if (remainder <= 8) {
+                return num - remainder + 8;
+            } else {
+                return num - remainder + 12;
             }
         }
 
@@ -405,6 +475,9 @@
             };
 
             // 销售价格计算
+            const goldBarBase = basePricesCNY.gold + PRICE_CONFIG.sale.goldBar;
+            const goldBarPrice = ceilTo2or5or8(Math.round(goldBarBase));
+
             const baoshengBase = basePricesCNY.gold + PRICE_CONFIG.sale.baosheng;
             const laofengxiangBase = basePricesCNY.gold + PRICE_CONFIG.sale.laofengxiang;
             const laomiaoBase = basePricesCNY.gold + PRICE_CONFIG.sale.laomiao;
@@ -413,6 +486,7 @@
             const baoshengPrice = ceilTo8(Math.round(baoshengBase));
 
             const salePrices = {
+                goldBar: goldBarPrice,
                 baosheng: baoshengPrice,
                 laofengxiang: ceilTo8(Math.round(laofengxiangBase)),
                 laomiao: ceilTo8(Math.round(laomiaoBase)),
@@ -502,6 +576,14 @@
                         <span class="price-value">${recyclePrices.platinum}</span>
                         <span class="price-unit">元/克</span>
                     </div>
+                </div>
+            `;
+
+            // 更新投资金条大卡片
+            document.getElementById('goldBarSection').innerHTML = `
+                <div class="gold-bar-card">
+                    <div class="gold-bar-title">投资金条</div>
+                    <div class="gold-bar-price">${salePrices.goldBar}<span class="gold-bar-unit">元/克</span></div>
                 </div>
             `;
             
